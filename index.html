@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Number Guessing Game - Master the Mind Game</title>
+    <meta
+      name="description"
+      content="An intermediate-level, modern, interactive number guessing game built with HTML, CSS, and Vanilla JavaScript. Features glassmorphism UI, sound effects, timer, score, and difficulty settings."
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Canvas for Celebration Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-container">
+      <!-- Header / Navbar -->
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-icon">🎮</span>
+          <h1 id="app-title">Guessify</h1>
+        </div>
+
+        <div class="header-actions">
+          <button
+            id="audio-toggle-btn"
+            class="icon-btn"
+            title="Toggle Sound Effects"
+            aria-label="Toggle Sound"
+          >
+            <span class="icon">🔊</span>
+          </button>
+          <button
+            id="theme-toggle-btn"
+            class="icon-btn"
+            title="Toggle Light/Dark Theme"
+            aria-label="Toggle Theme"
+          >
+            <span class="icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Game Card Container -->
+      <main class="game-card">
+        <!-- Stats Bar (Timer, Score, Attempts, High Score) -->
+        <section class="stats-grid">
+          <div class="stat-box timer-box">
+            <div class="stat-header">
+              <span class="stat-icon">⏱️</span>
+              <span class="stat-label">Time Remaining</span>
+            </div>
+            <div class="stat-value" id="timer-display">
+              60<span class="unit">s</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar" id="timer-progress"></div>
+            </div>
+          </div>
+
+          <div class="stat-box score-box">
+            <div class="stat-header">
+              <span class="stat-icon">⭐</span>
+              <span class="stat-label">Current Score</span>
+            </div>
+            <div class="stat-value" id="score-display">100</div>
+            <div class="stat-subtext" id="high-score-display">Best: 100</div>
+          </div>
+
+          <div class="stat-box attempts-box">
+            <div class="stat-header">
+              <span class="stat-icon">🎯</span>
+              <span class="stat-label">Attempts</span>
+            </div>
+            <div class="stat-value" id="attempts-display">0</div>
+            <div class="stat-subtext">Guesses made</div>
+          </div>
+        </section>
+
+        <!-- Controls Section (Difficulty & Instructions) -->
+        <section class="game-setup">
+          <div class="difficulty-group">
+            <label for="difficulty-select" class="control-label">
+              <span>Difficulty Level:</span>
+            </label>
+            <div class="select-wrapper">
+              <select id="difficulty-select" class="custom-select">
+                <option value="easy">Easy (1 - 50)</option>
+                <option value="medium" selected>Medium (1 - 100)</option>
+                <option value="hard">Hard (1 - 500)</option>
+              </select>
+              <span class="select-arrow">▼</span>
+            </div>
+          </div>
+
+          <div class="instructions-banner" id="instructions-text">
+            💡 I've picked a secret number between <strong>1</strong> and
+            <strong>100</strong>. Enter your guess below!
+          </div>
+        </section>
+
+        <!-- Primary Play Area -->
+        <section class="game-play">
+          <form id="guess-form" onsubmit="return false;">
+            <div class="input-action-wrapper">
+              <div class="number-input-group">
+                <button
+                  type="button"
+                  class="step-btn"
+                  id="decrement-btn"
+                  aria-label="Decrease guess"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  id="guess-input"
+                  class="guess-input"
+                  placeholder="Enter guess..."
+                  autocomplete="off"
+                  min="1"
+                  max="100"
+                  required
+                />
+                <button
+                  type="button"
+                  class="step-btn"
+                  id="increment-btn"
+                  aria-label="Increase guess"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="submit"
+                id="guess-btn"
+                class="primary-btn pulse-anim"
+              >
+                <span>Submit Guess</span>
+                <span class="btn-icon">🚀</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Dynamic Feedback Message Area -->
+          <div id="message-area" class="message-area hidden">
+            <div class="message-content" id="message-text"></div>
+          </div>
+        </section>
+
+        <!-- Bottom Controls & History Toggle -->
+        <footer class="game-card-footer">
+          <button id="restart-btn" class="secondary-btn">
+            <span class="btn-icon">🔄</span>
+            <span>Restart Game</span>
+          </button>
+
+          <div class="history-toggle-wrapper">
+            <button id="history-toggle-btn" class="text-btn">
+              <span>Show History</span>
+              <span id="history-count-badge" class="badge">0</span>
+            </button>
+          </div>
+        </footer>
+
+        <!-- Guesses History Drawer/Section -->
+        <section id="history-section" class="history-section hidden">
+          <h3 class="history-title">📜 Guess Log</h3>
+          <div class="history-list-wrapper">
+            <ul id="history-list" class="history-list">
+              <!-- Dynamic Guess Items -->
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <!-- Modal Dialog for Game Over / Victory -->
+      <div id="game-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+          <div class="modal-icon" id="modal-icon">🎉</div>
+          <h2 class="modal-title" id="modal-title">Congratulations!</h2>
+          <p class="modal-desc" id="modal-desc">
+            You guessed the secret number!
+          </p>
+
+          <div class="modal-stats">
+            <div class="modal-stat-item">
+              <span class="label">Target Number:</span>
+              <span class="valueHighlight" id="modal-target-number">42</span>
+            </div>
+            <div class="modal-stat-item">
+              <span class="label">Final Score:</span>
+              <span class="valueHighlight" id="modal-final-score">100</span>
+            </div>
+            <div class="modal-stat-item">
+              <span class="label">Attempts:</span>
+              <span class="valueHighlight" id="modal-final-attempts">3</span>
+            </div>
+            <div class="modal-stat-item">
+              <span class="label">Time Used:</span>
+              <span class="valueHighlight" id="modal-time-used">12s</span>
+            </div>
+          </div>
+
+          <button id="modal-restart-btn" class="primary-btn modal-action-btn">
+            <span>Play Again</span>
+            <span class="btn-icon">🎮</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <p>Number Guessing Game &bull; Vanilla JavaScript HTML5 Web App</p>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
